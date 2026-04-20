@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataCO — Datos Abiertos de Colombia</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface2: #f4f2ed;
+    --border: #e8e4db;
+    --border2: #d1cdc3;
+    --text: #1a1917;
+    --muted: #7a7670;
+    --accent: #c8402f;
+    --accent2: #e8593a;
+    --gold: #b8870a;
+    --green: #2d6a3f;
+    --teal: #1a6b68;
+    --blue: #1e4d8c;
+    --colom1: #FCD116;
+    --colom2: #003893;
+    --colom3: #CE1126;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Decorative stripe top */
+  .flag-stripe {
+    height: 5px;
+    background: linear-gradient(90deg, var(--colom1) 0% 33.3%, var(--colom2) 33.3% 66.6%, var(--colom3) 66.6% 100%);
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .logo-group { display: flex; align-items: center; gap: 1rem; }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+
+  .logo-sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.3;
+    border-left: 2px solid var(--border);
+    padding-left: 1rem;
+  }
+
+  .api-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .api-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: blink 2s infinite; }
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.2; } }
+
+  /* Hero */
+  .hero {
+    background: var(--text);
+    color: white;
+    padding: 3rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 50%, rgba(200,64,47,0.2) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 30%, rgba(30,77,140,0.2) 0%, transparent 50%);
+  }
+
+  .hero-inner { position: relative; max-width: 700px; margin: 0 auto; }
+
+  .hero-tag {
+    display: inline-block;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    padding: 5px 14px;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 em { color: var(--colom1); font-style: italic; }
+
+  .hero p {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* Main layout */
+  .layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    position: sticky;
+    top: 1rem;
+  }
+
+  .sidebar-head {
+    background: var(--surface2);
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .ds-list { list-style: none; }
+
+  .ds-item {
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .ds-item:last-child { border-bottom: none; }
+  .ds-item:hover { background: var(--surface2); }
+  .ds-item.active { background: var(--text); }
+
+  .ds-inner { padding: 1rem 1.25rem; }
+  .ds-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+  }
+  .ds-item.active .ds-name { color: white; }
+  .ds-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .ds-item.active .ds-tag { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.7); border-color: transparent; }
+
+  /* Content panel */
+  .content-panel {}
+
+  /* Filters bar */
+  .filters-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .filters-bar input {
+    flex: 1;
+    min-width: 150px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .filters-bar input:focus { border-color: var(--accent); }
+
+  .filters-bar select {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.55rem 1.25rem;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-primary:active { transform: scale(0.97); }
+
+  /* Stats row */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 500px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+
+  .sc-label { font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.35rem; }
+  .sc-val { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.6rem; color: var(--text); line-height: 1; }
+  .sc-sub { font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* Results area */
+  .results-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .results-head {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface2);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .results-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .results-meta { font-size: 0.75rem; color: var(--muted); }
+
+  /* Table */
+  .table-wrapper {
+    overflow-x: auto;
+    max-height: 480px;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  thead th {
+    background: var(--surface2);
+    padding: 0.65rem 1rem;
+    text-align: left;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  td {
+    padding: 0.65rem 1rem;
+    color: var(--text);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  /* Loading/Error */
+  .state-msg {
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .loader {
+    width: 28px; height: 28px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* API URL display */
+  .api-url-box {
+    background: var(--text);
+    color: rgba(255,255,255,0.7);
+    font-family: monospace;
+    font-size: 0.7rem;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .api-method {
+    background: var(--accent);
+    color: white;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  #apiUrlText { color: rgba(255,255,255,0.55); word-break: break-all; white-space: normal; }
+  #apiUrlText span { color: var(--colom1); }
+
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 1.5rem 2rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 2rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="flag-stripe"></div>
+
+<header>
+  <div class="logo-group">
+    <div class="logo">Data<span>CO</span></div>
+    <div class="logo-sub">Portal de Datos Abiertos<br>de Colombia · datos.gov.co</div>
+  </div>
+  <div class="api-pill">
+    <span class="api-dot"></span>
+    SODA API · Socrata
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">API SODA · datos.gov.co</div>
+    <h1>Explora los datos de<br><em>Colombia</em> en tiempo real</h1>
+    <p>Consultas en vivo al Portal de Datos Abiertos mediante la API SODA (Socrata Open Data API)</p>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- Sidebar: dataset picker -->
+  <aside class="sidebar">
+    <div class="sidebar-head">Conjuntos de Datos</div>
+    <ul class="ds-list" id="dsList">
+      <li class="ds-item active" data-id="gt2j-8ykr" data-name="Accidentes de tránsito" data-cat="Seguridad" data-label="Municipio"
+          onclick="selectDataset(this)">
+        <div class="ds-inner">
+          <div class="ds-name">Accidentes de Tránsito</div>
+          <span class="ds-tag">Seguridad</span>
+        </div>
+      </li>
+      <li class="ds-item" data-id="nudc-7mev" data-name="SISBÉN Colombia" data-cat="Social" data-label="Municipio"
+          onclick="selectDataset(this)">
+        <div class="ds-inner">
+          <div class="ds-name">Registros SISBÉN</div>
+          <span class="ds-tag">Social</span>
+        </div>
+      </li>
+      <li class="ds-item" data-id="sdga-y42c" data-name="Establecimientos educativos" data-cat="Educación" data-label="Municipio"
+          onclick="selectDataset(this)">
+        <div class="ds-inner">
+          <div class="ds-name">Establecimientos Educativos</div>
+          <span class="ds-tag">Educación</span>
+        </div>
+      </li>
+      <li class="ds-item" data-id="4gce-pqxb" data-name="RUES Empresas" data-cat="Economía" data-label="Ciudad"
+          onclick="selectDataset(this)">
+        <div class="ds-inner">
+          <div class="ds-name">Registro Único Empresarial</div>
+          <span class="ds-tag">Economía</span>
+        </div>
+      </li>
+      <li class="ds-item" data-id="vgsy-q4yn" data-name="Infracciones tráfico" data-cat="Transporte" data-label="Ciudad"
+          onclick="selectDataset(this)">
+        <div class="ds-inner">
+          <div class="ds-name">Infracciones de Tráfico</div>
+          <span class="ds-tag">Transporte</span>
+        </div>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Main content -->
+  <div class="content-panel">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="sc-label">Registros cargados</div>
+        <div class="sc-val" id="statRows">—</div>
+        <div class="sc-sub">de esta consulta</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">Tiempo respuesta</div>
+        <div class="sc-val" id="statTime">—</div>
+        <div class="sc-sub">milisegundos</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-label">Columnas</div>
+        <div class="sc-val" id="statCols">—</div>
+        <div class="sc-sub">campos retornados</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+      <input type="text" id="searchInput" placeholder="Filtrar resultados...">
+      <select id="limitSel">
+        <option value="20">20 filas</option>
+        <option value="50" selected>50 filas</option>
+        <option value="100">100 filas</option>
+        <option value="200">200 filas</option>
+      </select>
+      <button class="btn-primary" onclick="fetchData()">Consultar →</button>
+    </div>
+
+    <!-- Results -->
+    <div class="results-area">
+      <div class="results-head">
+        <span class="results-title" id="resultTitle">Selecciona un dataset y consulta</span>
+        <span class="results-meta" id="resultMeta"></span>
+      </div>
+      <div id="tableContainer"><div class="state-msg" id="stateMsg"><div class="loader"></div>Cargando datos...</div></div>
+      <div class="api-url-box">
+        <span class="api-method">GET</span>
+        <span id="apiUrlText">datos.gov.co · API SODA</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Fuente de datos: <a href="https://datos.gov.co" target="_blank">datos.gov.co</a> — Portal de Datos Abiertos de Colombia.<br>
+  Consultas realizadas mediante <a href="https://dev.socrata.com/docs/endpoints.html" target="_blank">API SODA (Socrata Open Data API)</a>.
+  Proyecto académico · Universidad.
+</footer>
+
+<script>
+let currentDataset = {
+  id: 'gt2j-8ykr',
+  name: 'Accidentes de Tránsito',
+  cat: 'Seguridad'
+};
+
+const BASE = 'https://www.datos.gov.co/resource/';
+
+function selectDataset(el) {
+  document.querySelectorAll('.ds-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  currentDataset = {
+    id: el.dataset.id,
+    name: el.dataset.name,
+    cat: el.dataset.cat
+  };
+  fetchData();
+}
+
+function updateApiUrl(url) {
+  const display = url.replace('https://www.datos.gov.co/resource/', 'datos.gov.co/resource/');
+  const [base, query] = display.split('?');
+  const el = document.getElementById('apiUrlText');
+  el.innerHTML = base + (query ? `?<span>${query}</span>` : '');
+}
+
+async function fetchData() {
+  const limit = document.getElementById('limitSel').value;
+  const search = document.getElementById('searchInput').value.trim();
+  const url = `${BASE}${currentDataset.id}.json?$limit=${limit}${search ? `&$q=${encodeURIComponent(search)}` : ''}`;
+
+  document.getElementById('tableContainer').innerHTML =
+    `<div class="state-msg"><div class="loader"></div>Consultando API SODA...</div>`;
+  document.getElementById('statRows').textContent = '—';
+  document.getElementById('statTime').textContent = '—';
+  document.getElementById('statCols').textContent = '—';
+  updateApiUrl(url);
+
+  const t0 = performance.now();
+  try {
+    const r = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    const elapsed = Math.round(performance.now() - t0);
+
+    document.getElementById('statRows').textContent = data.length;
+    document.getElementById('statTime').textContent = elapsed;
+    document.getElementById('resultTitle').textContent = currentDataset.name;
+
+    if (!data.length) {
+      document.getElementById('tableContainer').innerHTML =
+        `<div class="state-msg">No se encontraron registros para esta consulta.</div>`;
+      document.getElementById('statCols').textContent = '0';
+      return;
+    }
+
+    const keys = Object.keys(data[0]).filter(k => !k.startsWith(':'));
+    document.getElementById('statCols').textContent = keys.length;
+    document.getElementById('resultMeta').textContent = `${data.length} registros · ${currentDataset.cat}`;
+
+    const formatVal = (v) => {
+      if (v === null || v === undefined) return '<span style="color:var(--muted)">—</span>';
+      const s = String(v);
+      if (s.length > 60) return s.slice(0, 57) + '...';
+      if (!isNaN(v) && v !== '') return `<span style="font-weight:500">${Number(v).toLocaleString('es-CO')}</span>`;
+      return escHtml(s);
+    };
+
+    const escHtml = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const fmtKey = (k) => k.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+
+    let html = `<div class="table-wrapper"><table>
+      <thead><tr>${keys.map(k => `<th>${fmtKey(k)}</th>`).join('')}</tr></thead>
+      <tbody>`;
+
+    data.forEach(row => {
+      html += `<tr>${keys.map(k => `<td title="${escHtml(String(row[k]??''))}">${formatVal(row[k])}</td>`).join('')}</tr>`;
+    });
+
+    html += `</tbody></table></div>`;
+    document.getElementById('tableContainer').innerHTML = html;
+
+  } catch(e) {
+    document.getElementById('tableContainer').innerHTML =
+      `<div class="state-msg" style="color:var(--accent)">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">⚠</div>
+        Error al consultar la API: ${e.message}<br>
+        <small style="color:var(--muted);margin-top:0.5rem;display:block">Verifica tu conexión o intenta con otro dataset</small>
+      </div>`;
+  }
+}
+
+// Initial load
+fetchData();
+</script>
+</body>
+</html>
